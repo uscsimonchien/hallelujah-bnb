@@ -28,6 +28,17 @@ main{max-width:1660px;margin:0 auto;padding:28px 24px 70px}
 .login-card button{border:0;background:#24533c;color:#fff;border-radius:12px;padding:13px 25px;font-size:16px;font-weight:800;cursor:pointer}
 .message{font-size:13px;color:#a34d35;min-height:18px;margin:12px 0 0}
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.board.single-column{grid-template-columns:minmax(0,1fr)}
+.dashboard-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 23px;padding:12px;background:#fff;border:1px solid #e1e9e1;border-radius:18px;box-shadow:0 5px 17px #203c3210}
+.dashboard-tabs button{cursor:pointer;border:1px solid #cad9cf;background:#f6f9f6;color:#2a5139;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:900;min-height:44px}
+.dashboard-tabs button.active,.dashboard-tabs button[aria-pressed="true"]{background:#24533c;color:#fff;border-color:#24533c}
+.addon-overview{margin-top:23px;padding-top:20px;border-top:1px solid #e2ebe3}
+.addon-overview h3{font-size:20px;color:#28523d;margin:0 0 6px}
+.addon-overview p{font-size:13px;color:#697e70;line-height:1.75}
+.linked-card .order-extra-line{font-size:13px}
+.source-button{border:1px solid #a5bda9!important;background:#edf4ed!important;color:#24533c!important}
+.focused-order{border:2px solid #c78a40!important;box-shadow:0 0 0 3px #d3a76c38!important}
+@media(max-width:700px){.dashboard-tabs{padding:8px;gap:6px}.dashboard-tabs button{flex:1 1 105px;font-size:13px;padding:10px 8px}}
 .panel{min-width:0;background:#fff;border-radius:24px;box-shadow:0 10px 34px #23403710;overflow:hidden}
 .panel-head{padding:22px 24px 16px;border-bottom:1px solid #edf0ec}
 .panel-title{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -115,8 +126,15 @@ main{max-width:1660px;margin:0 auto;padding:28px 24px 70px}
 <body>
 <header class="dashboard-head"><div class="head-inner"><a class="brand-row" href="index.html"><img src="assets/logo.webp" alt="哈雷露亞民宿"><span>哈雷露亞｜整合訂單後台</span></a><nav class="head-actions"><a href="index.html">網站首頁</a><button type="button" id="refreshAll" hidden>更新訂單資料</button><button type="button" id="refreshVersion" onclick="const u=new URL(location.href);u.searchParams.set('version',Date.now());location.replace(u.href)">載入最新版</button><button type="button" id="logout" hidden>登出</button></nav></div></header>
 <main>
-<div class="page-intro"><div><div class="kicker">HALLELUJAH · BOOKINGS</div><h1>民宿＋露營＋純設備租借，一個後台看全部</h1><p>電腦版左邊民宿、右邊露營。三類訂單獨立運作，管理金鑰只須輸入一次。</p></div></div>
+<div class="page-intro"><div><div class="kicker">HALLELUJAH · BOOKINGS</div><h1>民宿、露營、設備租借、湯屋｜分類查看</h1><p>可一次看全部，也能切換設備租借或湯屋獨立總覽；加購訂單仍保留在原本住宿或露營訂單內，不會重複建立。</p></div></div>
 <section class="login-card" id="loginCard"><h2>管理員登入</h2><p>請輸入原本民宿訂房後台使用的管理金鑰。登入後會同時確認民宿與露營管理權限。</p><form id="loginForm"><input id="adminKey" type="password" autocomplete="current-password" placeholder="管理金鑰" aria-label="管理金鑰" required><button type="submit" id="loginButton">登入整合後台</button></form><div class="message" id="loginMessage" role="status"></div></section>
+<nav class="dashboard-tabs" id="dashboardViews" hidden aria-label="後台訂單分類">
+<button type="button" data-dashboard-view="all" aria-pressed="true" class="active">📋 全部訂單</button>
+<button type="button" data-dashboard-view="lodging" aria-pressed="false">🏡 民宿</button>
+<button type="button" data-dashboard-view="camping" aria-pressed="false">🏕️ 露營</button>
+<button type="button" data-dashboard-view="rental" aria-pressed="false">🧰 設備租借</button>
+<button type="button" data-dashboard-view="bath" aria-pressed="false">♨️ 湯屋</button>
+</nav>
 <section class="board" id="board" hidden>
 <article class="panel" id="lodgingPanel">
 <div class="panel-head"><div class="panel-title"><div><h2>🏡 民宿訂房</h2><small>民宿房間、住宿客人、收款狀態</small></div><a href="admin.html">完整民宿後台</a></div></div>
@@ -130,8 +148,9 @@ main{max-width:1660px;margin:0 auto;padding:28px 24px 70px}
 <p class="table-meta" id="campingCount"></p><div class="orders" id="campingOrders"></div><p class="panel-message" id="campingMessage" role="status"></p></div></article>
 </section>
 <section class="panel" id="rentalPanel" hidden style="margin-top:22px">
- <div class="panel-head"><div class="panel-title"><div><h2>🧰 純設備租借訂單</h2><small>不用選營位｜取件日期優先｜收款與取消獨立管理</small></div><a href="camping-booking.html">客人預訂頁</a></div></div>
+ <div class="panel-head"><div class="panel-title"><div><h2>🧰 設備租借總覽</h2><small>純設備租借可在此確認／收款／取消；民宿、露營加購的設備也在下方獨立顯示</small></div><a href="camping-booking.html">客人預訂頁</a></div></div>
  <div class="panel-main">
+  <h3 style="margin:0 0 13px;color:#25523a">📦 純設備租借（不搭配住宿）</h3>
   <div class="stats">
    <div class="stat"><small>待確認</small><strong id="rentalPending">0</strong></div>
    <div class="stat"><small>已確認</small><strong id="rentalConfirmed">0</strong></div>
@@ -140,6 +159,28 @@ main{max-width:1660px;margin:0 auto;padding:28px 24px 70px}
   </div>
   <div class="toolbar"><label>篩選<select id="rentalFilter"><option value="all">全部訂單</option><option value="pending">待確認</option><option value="confirmed">已確認</option><option value="paid">已收款</option><option value="cancelled">已取消</option></select></label><button type="button" id="rentalRefresh" class="new-link" style="border:0;cursor:pointer">重新整理租借訂單</button></div>
   <p class="table-meta" id="rentalCount">—</p><div id="rentalOrders" class="orders"></div><p class="panel-message" id="rentalMessage" role="status"></p>
+  <div class="addon-overview">
+    <h3>🏕️／🏡 住宿訂單中的設備加購</h3>
+    <p>包含民宿與露營加購的設備、充氣帳篷等；本區只作分類查看，收款或取消請前往原始訂單，避免重複記帳。</p>
+    <div class="toolbar"><label>訂單狀態<select id="equipmentAddonFilter"><option value="all">全部訂單</option><option value="pending">待確認</option><option value="confirmed">已確認</option><option value="paid">已收款</option><option value="cancelled">已取消</option></select></label></div>
+    <p class="table-meta" id="equipmentAddonCount">—</p>
+    <div id="equipmentAddonOrders" class="orders"></div>
+  </div>
+ </div>
+</section>
+<section class="panel" id="bathPanel" hidden style="margin-top:22px">
+ <div class="panel-head"><div class="panel-title"><div><h2>♨️ 湯屋預約總覽</h2><small>將民宿與露營訂單中加購的湯屋集中顯示，不會另建立訂單</small></div><a href="activities.html">湯屋介紹</a></div></div>
+ <div class="panel-main">
+  <div class="stats">
+   <div class="stat"><small>待確認</small><strong id="bathPending">0</strong></div>
+   <div class="stat"><small>已確認</small><strong id="bathConfirmed">0</strong></div>
+   <div class="stat"><small>已收款</small><strong id="bathPaid">0</strong></div>
+   <div class="stat"><small>總訂單</small><strong id="bathTotal">0</strong></div>
+  </div>
+  <div class="toolbar"><label>訂單狀態<select id="bathFilter"><option value="all">全部訂單</option><option value="pending">待確認</option><option value="confirmed">已確認</option><option value="paid">已收款</option><option value="cancelled">已取消</option></select></label></div>
+  <p class="table-meta" id="bathCount">—</p>
+  <p class="table-meta">顯示原住宿日期及湯屋加購次數；實際湯屋使用日期與時段仍需營主另外確認。</p>
+  <div id="bathOrders" class="orders"></div>
  </div>
 </section>
 <p class="page-note">資料即時讀取各自的中央訂單系統；在這裡確認、收款或取消，會同步影響原後台及其可訂庫存。需操作完整人工訂位、LINE 通知等設定時，請點各區的「完整後台」。</p>
@@ -170,6 +211,26 @@ async function api(kind,action,options={}){
 }
 const showError=e=>e.status===401?'管理金鑰錯誤或已失效。':e.message==='occupied_sites'?'訂位日期衝突，請先檢查營位。':e.message==='unauthorized'?'管理金鑰驗證失敗。':e.message||'請檢查網路連線';
 let rentalOrders=[];
+let activeView=['all','lodging','camping','rental','bath'].includes(location.hash.slice(1))?location.hash.slice(1):'all';
+function showView(view){
+ if(!['all','lodging','camping','rental','bath'].includes(view))view='all';
+ activeView=view;
+ $('board').hidden=!['all','lodging','camping'].includes(view);
+ $('lodgingPanel').hidden=view==='camping';
+ $('campingPanel').hidden=view==='lodging';
+ $('board').classList.toggle('single-column',view==='lodging'||view==='camping');
+ $('rentalPanel').hidden=view!=='all'&&view!=='rental';
+ $('bathPanel').hidden=view!=='all'&&view!=='bath';
+ for(const button of document.querySelectorAll('[data-dashboard-view]')){
+  const selected=button.dataset.dashboardView===view;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-pressed',selected?'true':'false');
+ }
+}
+document.querySelectorAll('[data-dashboard-view]').forEach(button=>button.addEventListener('click',()=>{
+ showView(button.dataset.dashboardView);
+ history.replaceState(null,'','#'+activeView);
+}));
 const rentalStatus=b=>b.status==='cancelled'?'cancelled':Number(b.deposit_paid||0)+Number(b.balance_paid||0)>=Number(b.total||0)?'paid':b.status;
 function renderRentals(){
  const all=rentalOrders,filtered=all.filter(b=>$('rentalFilter').value==='all'||rentalStatus(b)===$('rentalFilter').value);
@@ -217,6 +278,111 @@ function renderRentals(){
   card.append(bar);target.append(card);
  }
 }
+// Read-only categorized views of equipment and bath add-ons attached to regular orders.
+// Each entry retains its source reservation; actions always happen on the original order.
+const sourceOrders=()=>['lodging','camping'].flatMap(kind=>state[kind].map(b=>({kind,b})));
+const sourceStatus=e=>actualStatus(e.kind,e.b);
+const matchesSourceStatus=(e,filter)=>filter==='all'||(filter==='cancelled'?['cancelled','expired'].includes(sourceStatus(e)):sourceStatus(e)===filter);
+function sourceRank(e){
+ const b=e.b,status=sourceStatus(e);
+ if(['cancelled','expired'].includes(status))return 4;
+ if(status==='pending')return 0;
+ if(day(b.checkout)<today())return 3;
+ if(day(b.checkin)<=today())return 1;
+ return 2;
+}
+function sortSourceEntries(entries){
+ return entries.sort((a,b)=>{
+  const ra=sourceRank(a),rb=sourceRank(b);
+  if(ra!==rb)return ra-rb;
+  const dates=ra===3?day(b.b.checkout).localeCompare(day(a.b.checkout)):day(a.b.checkin).localeCompare(day(b.b.checkin));
+  return dates||stamp(b.b.created_at)-stamp(a.b.created_at);
+ });
+}
+function linkedEquipment(e){
+ const b=e.b,kind=e.kind,rows=[],nights=Math.max(1,Math.round((Date.parse(day(b.checkout)+'T00:00:00Z')-Date.parse(day(b.checkin)+'T00:00:00Z'))/86400000)||1);
+ if(kind==='camping'&&Number(b.addons?.inflatable_tent||0)>0){
+  const line=addonDetails(kind,b).lines.find(x=>x.label.startsWith('充氣帳篷'));
+  if(line)rows.push({name:line.label,amount:Number(line.subtotal||0)});
+ }
+ for(const item of Array.isArray(b.extras)?b.extras:[]){
+  if(String(item.id||'').startsWith('lodging_'))continue; // Lounge and kitchen are venue rentals, not equipment.
+  const qty=Number(item.qty||0);
+  if(qty<=0)continue;
+  const amount=Number(item.rent_total??(qty*Number(item.unit_price||0)*(item.mode==='night'?nights:1)));
+  rows.push({name:String(item.name||item.id||'設備')+' × '+qty+(item.unit||''),amount});
+ }
+ return rows;
+}
+function linkedBath(e){
+ const b=e.b,qty=e.kind==='lodging'?Number(b.bath_90min_qty||0):Number(b.addons?.bath_90min||0);
+ if(!Number.isFinite(qty)||qty<=0)return null;
+ return {qty,amount:e.kind==='lodging'?Number(b.bath_total??qty*1000):qty*1000};
+}
+function viewSourceOrder(kind,b){
+ showView(kind);
+ history.replaceState(null,'','#'+kind);
+ $(kind+'Filter').value='all';
+ render(kind);
+ const original=$('booking-'+kind+'-'+String(b.id));
+ if(original){
+  original.classList.add('focused-order');
+  original.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+}
+function linkedCard(e,rows,kindOfAddon){
+ const b=e.b,status=sourceStatus(e);
+ const card=make('article','order linked-card'),head=make('div','order-head'),dates=make('div','');
+ if(['cancelled','expired'].includes(status))card.classList.add('archived-order');
+ else if(isHistoricalOrder(b))card.classList.add('archived-order','historical-order');
+ dates.append(make('div','order-date',day(b.checkin)+' → '+day(b.checkout)));
+ dates.append(make('div','order-small',(e.kind==='lodging'?'🏡 民宿':'🏕️ 露營')+'｜原訂單住宿日期'));
+ head.append(dates,make('span','status '+status,names[status]||status));
+ card.append(head);
+ const info=make('div','order-body'),customer=make('div',''),fee=make('div','');
+ customer.append(make('div','order-name',e.kind==='lodging'?b.name:b.guest_name));
+ const phone=String((e.kind==='lodging'?b.phone:b.guest_phone)||'');
+ if(phone){const tel=make('a','order-small',phone);tel.href='tel:'+phone.replace(/[^+\d]/g,'');customer.append(tel)}
+ customer.append(make('div','order-small','訂單編號：'+(b.code||'—')));
+ const subtotal=rows.reduce((s,row)=>s+Number(row.amount||0),0);
+ fee.append(make('div','money',money(subtotal)));
+ fee.append(make('div','order-small',kindOfAddon==='bath'?'湯屋加購金額（非整筆住宿總額）':'設備加購金額（非整筆住宿總額）'));
+ info.append(customer,fee);card.append(info);
+ const detail=make('div','order-extras');
+ detail.append(make('div','order-extras-title',kindOfAddon==='bath'?'♨️ 湯屋加購':'🧰 設備加購'));
+ for(const row of rows){
+  const line=make('div','order-extra-line');
+  line.append(make('span','order-extra-name',row.name),make('span','order-extra-subtotal',money(row.amount)));
+  detail.append(line);
+ }
+ if(kindOfAddon==='bath')detail.append(make('div','order-small','湯屋使用日期及實際時段：須再與營主確認'));
+ card.append(detail);
+ const actions=make('div','order-actions'),button=make('button','source-button','查看原始訂單／處理收款');
+ button.type='button';
+ button.addEventListener('click',()=>viewSourceOrder(e.kind,b));
+ actions.append(button);card.append(actions);
+ return card;
+}
+function renderAddonOverview(){
+ const all=sourceOrders();
+ const equipments=all.map(e=>({...e,rows:linkedEquipment(e)})).filter(e=>e.rows.length>0);
+ const baths=all.map(e=>({...e,bath:linkedBath(e)})).filter(e=>e.bath!==null);
+ const equipVisible=sortSourceEntries(equipments.filter(e=>matchesSourceStatus(e,$('equipmentAddonFilter').value)));
+ const bathVisible=sortSourceEntries(baths.filter(e=>matchesSourceStatus(e,$('bathFilter').value)));
+ $('equipmentAddonCount').textContent='顯示 '+equipVisible.length+'／'+equipments.length+' 筆民宿／露營設備加購（純設備訂單請看上方）';
+ const equipTarget=$('equipmentAddonOrders');equipTarget.replaceChildren();
+ if(!equipVisible.length)equipTarget.append(make('div','empty','目前沒有符合條件的住宿設備加購。'));
+ else{const frag=document.createDocumentFragment();for(const e of equipVisible)frag.append(linkedCard(e,e.rows,'equipment'));equipTarget.append(frag)}
+ for(const [s,id] of [['pending','bathPending'],['confirmed','bathConfirmed'],['paid','bathPaid']])$(id).textContent=baths.filter(e=>sourceStatus(e)===s).length;
+ $('bathTotal').textContent=baths.length;
+ $('bathCount').textContent='顯示 '+bathVisible.length+'／'+baths.length+' 筆湯屋加購訂單｜待確認優先';
+ const bathTarget=$('bathOrders');bathTarget.replaceChildren();
+ if(!bathVisible.length)bathTarget.append(make('div','empty','目前沒有符合條件的湯屋加購訂單。'));
+ else{const frag=document.createDocumentFragment();for(const e of bathVisible)frag.append(linkedCard(e,[{name:'私人湯屋／日式澡堂 90 分鐘 × '+e.bath.qty+' 次',amount:e.bath.amount}],'bath'));bathTarget.append(frag)}
+}
+$('equipmentAddonFilter').addEventListener('change',renderAddonOverview);
+$('bathFilter').addEventListener('change',renderAddonOverview);
+
 async function loadRentals(){
  const d=await api('camping','admin-rental-bookings');
  rentalOrders=Array.isArray(d.bookings)?d.bookings:[];
@@ -242,7 +408,7 @@ async function loadBoth(){
  state.lodging=Array.isArray(l.bookings)?l.bookings:[];
  state.camping=Array.isArray(c.bookings)?c.bookings:[];
  rentalOrders=Array.isArray(r.bookings)?r.bookings:[];
- render('lodging');render('camping');renderRentals();
+ render('lodging');render('camping');renderRentals();renderAddonOverview();
 }
 async function login(value){
  if(busy)return;
@@ -251,7 +417,7 @@ async function login(value){
  try{
   await loadBoth();
   sessionStorage.setItem(SESSION,value);
-  $('loginCard').hidden=true;$('board').hidden=false;$('rentalPanel').hidden=false;$('logout').hidden=false;$('refreshAll').hidden=false;
+  $('loginCard').hidden=true;$('dashboardViews').hidden=false;showView(activeView);$('logout').hidden=false;$('refreshAll').hidden=false;
   $('loginMessage').textContent='';
  }catch(e){
   secret='';sessionStorage.removeItem(SESSION);
@@ -261,7 +427,7 @@ async function login(value){
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();const v=$('adminKey').value.trim();if(v)login(v)});
 $('logout').addEventListener('click',()=>{
  secret='';sessionStorage.removeItem(SESSION);state.lodging=[];state.camping=[];
- $('board').hidden=true;$('rentalPanel').hidden=true;$('loginCard').hidden=false;$('logout').hidden=true;$('refreshAll').hidden=true;
+ $('dashboardViews').hidden=true;$('board').hidden=true;$('rentalPanel').hidden=true;$('bathPanel').hidden=true;$('loginCard').hidden=false;$('logout').hidden=true;$('refreshAll').hidden=true;
  $('adminKey').value='';$('loginMessage').textContent='已登出兩個後台。';
 });
 async function refresh(){
@@ -416,6 +582,7 @@ function appendAddons(kind,b,card){
 function orderCard(kind,b,wholeHouse){
  const status=actualStatus(kind,b),cancelled=b.status==='cancelled';
  const card=make('article','order'),head=make('div','order-head'),dates=make('div','');
+ card.id='booking-'+kind+'-'+String(b.id);
  if(['cancelled','expired'].includes(b.status))card.classList.add('archived-order');
   else if(isHistoricalOrder(b))card.classList.add('archived-order','historical-order');
   // 四間民宿由同一筆訂單預訂時，仍保留淡粉標示；已結束顯示淡藍底，已取消顯示灰底。
@@ -483,7 +650,7 @@ async function changeStatus(kind,b,next,approved=false){
   else await api(kind,'admin-status',{method:'PATCH',body:{id:Number(b.id),status:next}});
   const data=await api(kind,kind==='lodging'?'admin_list':'admin-bookings');
   state[kind]=Array.isArray(data.bookings)?data.bookings:[];render(kind);
-  msg.textContent='訂單 '+(b.code||'')+' 已更新為「'+label+'」。';
+  renderAddonOverview();msg.textContent='訂單 '+(b.code||'')+' 已更新為「'+label+'」。';
  }catch(e){msg.textContent='操作失敗：'+showError(e)}
  finally{busy=false}
 }
