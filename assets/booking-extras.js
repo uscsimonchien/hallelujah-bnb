@@ -59,7 +59,7 @@ const CATALOG=[
     "mode": "night",
     "category": "車宿裝備",
     "unit": "頂",
-    "image": "assets/images/tailtent-aladdin-live-20261005.jpeg?v=20261203-correct-tailtent",
+    "image": "assets/images/tailtent-standard-blue-20261203.jpeg",
     "desc": "每頂每晚 NT$500；押金 NT$1,000（另收、可退），實際借用與車輛搭配以營主確認為準"
   },
   {
@@ -71,7 +71,7 @@ const CATALOG=[
     "mode": "night",
     "category": "車宿裝備",
     "unit": "頂",
-    "image": "assets/images/tailtent-standard-live-20261005.jpeg?v=20261203-correct-tailtent",
+    "image": "assets/images/tailtent-aladdin-white-20261203.jpeg",
     "desc": "每頂每晚 NT$1,000；押金 NT$2,000（另收、可退），實際借用與車輛搭配以營主確認為準"
   },
   {
