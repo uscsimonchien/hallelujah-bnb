@@ -48,8 +48,9 @@
 <div class="booking-type-switch" role="group" aria-label="選擇預訂方式">
 <label><input type="radio" name="inquiryBookingMode" value="lodging" checked> 🏡 空房預訂（住宿）</label>
 <label><input type="radio" name="inquiryBookingMode" value="rental"> 🧰 只租設備（不訂房）</label>
+<label><input type="radio" name="inquiryBookingMode" value="venue"> 🏡 只租場地（不訂房）</label>
 </div>
-<p id="inquiryBookingModeHint" class="lead" style="margin:0 0 18px;font-size:15px">可以選擇預訂房間，或只租借露營設備，不須訂房與營位。</p>
+<p id="inquiryBookingModeHint" class="lead" style="margin:0 0 18px;font-size:15px">可以選擇預訂房間、獨立租借設備或交誼廳／廚房，不須訂房與營位。</p>
 <div class="booking-shell" id="lodgingBookingShell">
   <div class="booking-card"><div class="booking-card-pad">
     <div class="calendar-head"><div><div class="kicker">AVAILABILITY CALENDAR</div><h3 id="calendarMonthTitle">空房月曆</h3></div><div class="calendar-nav"><button id="calendarPrev" type="button" aria-label="上個月">‹</button><button id="calendarNext" type="button" aria-label="下個月">›</button></div></div>
@@ -88,6 +89,7 @@
 <section class="lodging-space-addons" aria-labelledby="lodgingSpaceHeading">
  <h3 id="lodgingSpaceHeading">🏡 民宿場地租用加購（選填）</h3>
  <p class="lodging-space-hours">交誼廳與廚房皆為 <strong>每天早上 07:00 開放、晚上 22:00 關閉</strong>，不提供夜間延長使用。每住宿晚數計算 1 個租用日；實際使用須配合入住、退房時間及民宿現場安排。</p>
+ <p><a class="btn dark" href="inquiry.html?mode=venue#rentalOnlyPanel">不住宿也能租用｜獨立預訂場地</a></p>
  <div class="lodging-space-grid">
   <article class="lodging-space-card" aria-label="交誼廳租用加購">
    <img src="assets/images/lodging_lounge_real_20261127.webp" alt="民宿交誼廳實景：長桌、電視與山林景觀" loading="lazy" decoding="async">
@@ -129,19 +131,27 @@
     <div class="booking-result" id="bookingResult"><div class="kicker">BOOKING REQUEST CREATED</div><h3>預訂申請已建立</h3><div class="booking-code" id="resultCode"></div><p id="resultText"></p><p style="font-size:13px">待確認訂單已占用房間，取消後才會釋出。請於預訂建立後 2 小時內完成訂金匯款；如需匯款資訊，請立即透過官方 LINE 與民宿確認。</p><div class="small-actions"><button class="btn" id="copyBooking" type="button">複製預訂內容</button><button class="btn" id="sendBookingLine" type="button">用 LINE 傳送</button><a class="btn ghost-light" href="https://m.me/61591411270505" target="_blank" rel="noopener">Messenger 私訊詢問</a><a class="btn ghost-light" href="https://lin.ee/XsIMYvU" target="_blank" rel="noopener">官方 LINE</a></div></div>
   </div></div>
 </div>
-<section id="rentalOnlyPanel" class="rental-booking-shell" hidden aria-label="純設備租借">
+<section id="rentalOnlyPanel" class="rental-booking-shell" hidden aria-label="設備及場地獨立租借">
  <div class="booking-card"><div class="booking-card-pad">
   <div class="kicker">EQUIPMENT RENTAL</div>
-  <h2 class="title" style="font-size:clamp(24px,3vw,34px);margin:8px 0 10px">🧰 只租設備，不需要訂房</h2>
-  <p class="lead" style="font-size:15px">選擇取件及歸還日期、租借用品與數量，送出後由營主確認庫存和取還方式。租金訂金為 30%，可退器材押金另計。</p>
+  <h2 id="rentalPanelTitle" class="title" style="font-size:clamp(24px,3vw,34px);margin:8px 0 10px">🧰 只租設備，不需要訂房</h2>
+  <p id="rentalPanelLead" class="lead" style="font-size:15px">選擇取件及歸還日期、租借用品與數量，送出後由營主確認庫存和取還方式。租金訂金為 30%，可退器材押金另計。</p>
   <form id="rentalOnlyForm">
    <div class="booking-form-grid">
-    <div class="form-field"><label for="rentalPickup">設備取件日期</label><input id="rentalPickup" type="date" required></div>
-    <div class="form-field"><label for="rentalReturn">設備歸還日期</label><input id="rentalReturn" type="date" required></div>
+    <div class="form-field"><label id="rentalPickupLabel" for="rentalPickup">設備取件日期</label><input id="rentalPickup" type="date" required></div>
+    <div class="form-field"><label id="rentalReturnLabel" for="rentalReturn">設備歸還日期</label><input id="rentalReturn" type="date" required></div>
     <div class="form-field"><label for="rentalName">聯絡姓名</label><input id="rentalName" type="text" maxlength="80" required autocomplete="name"></div>
     <div class="form-field"><label for="rentalPhone">聯絡電話</label><input id="rentalPhone" type="tel" maxlength="25" required autocomplete="tel"></div>
-    <div class="form-field full"><label for="rentalNote">備註／取件需求（選填）</label><textarea id="rentalNote" rows="3" maxlength="1000" placeholder="例如：預計取件時間、需要協助搭設天幕等"></textarea></div>
+    <div class="form-field full"><label for="rentalNote">備註／使用需求（選填）</label><textarea id="rentalNote" rows="3" maxlength="1000" placeholder="例如：預計取件時間、需要協助搭設天幕等"></textarea></div>
    </div>
+   <section id="rentalVenueOptions" class="lodging-space-addons" hidden aria-label="獨立租用場地" style="scroll-margin-top:110px">
+    <h3>選擇租用場地（可複選）</h3>
+    <p class="lodging-space-hours">每日 07:00–22:00 使用，不提供夜間延長。租用日期含最後使用日。</p>
+    <div class="lodging-space-grid">
+      <article class="lodging-space-card"><img src="assets/images/lodging_lounge_real_20261127.webp" alt="交誼廳實景" loading="lazy"><div class="lodging-space-card-info"><h4>交誼廳租用</h4><p class="lodging-space-price">NT$1,000／天</p><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="rentalLounge" style="width:22px;height:22px"> 選擇租用交誼廳</label></div></article>
+      <article class="lodging-space-card"><img src="assets/images/lodging_kitchen_real_20261127.webp" alt="廚房實景" loading="lazy"><div class="lodging-space-card-info"><h4>廚房租用</h4><p class="lodging-space-price">NT$1,000／天</p><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="rentalKitchen" style="width:22px;height:22px"> 選擇租用廚房</label></div></article>
+    </div>
+   </section>
    <div id="rentalOnlyExtras"></div>
    <div id="rentalOnlySummary" role="status">請先選擇日期及至少一項設備。</div>
    <p id="rentalOnlyStatus">此模式只建立設備租借訂單，不會占用民宿房間或露營營位。</p>
@@ -160,6 +170,6 @@
 <script src="assets/script.js?v=20261105-equal-booking-buttons-v2"></script>
 <script src="assets/booking-extras.js?v=20261204-bbq-fireblanket-included"></script>
 <script src="assets/booking-v2.js?v=20261127-lodging-facilities"></script>
-<script src="assets/inquiry-rental.js?v=20261120-equipment-only-v1"></script>
+<script src="assets/inquiry-rental.js?v=20261204-venue-only-v1"></script>
 
 </body></html>
