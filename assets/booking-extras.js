@@ -119,8 +119,8 @@ const CATALOG=[
     "mode": "night",
     "category": "烤肉用品",
     "unit": "組",
-    "image": "assets/images/bbq-bundle-520.png",
-    "desc": "烤爐、炭精 2kg、烤肉夾、火種、全新烤網，並協助生火"
+    "image": "assets/images/bbq-bundle-fireblanket-20261204.webp",
+    "desc": "烤爐、炭精 2kg、烤肉夾 2 支、噴槍／火種、全新烤網 1～2 片、防火布 1 張（80×80cm），並協助生火；防火布已包含，不需另行加購"
   },
   {
     "id": "charcoal_2kg",

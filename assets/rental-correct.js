@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = '20261126-rental-price-sync';
+  const VERSION = '20261204-bbq-fireblanket-included';
   const load = (src) => new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src;

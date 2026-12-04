@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = '20261118-bbq-prices';
+  const VERSION = '20261204-bbq-fireblanket-included';
 
   const ensureStyles = () => {
     if (document.getElementById('bbqSuppliesStyle')) return;
@@ -60,10 +60,10 @@
           price:'1,000',deposit:'1,000',type:'租借',qty:'每晚'
         })}
         ${card({
-          image:`assets/images/bbq-bundle-520.png?v=${VERSION}`,
+          image:`assets/images/bbq-bundle-fireblanket-20261204.webp`,
           kicker:'BBQ EASY PACKAGE',
           title:'BBQ 懶人套裝組',
-          desc:'烤爐＋炭精 1 袋（2kg）＋烤肉夾 2 支＋噴槍／火種＋全新烤網 1～2 片，一組備齊，並由民宿協助生火，輕鬆開烤。',
+          desc:'烤爐＋炭精 1 袋（2kg）＋烤肉夾 2 支＋噴槍／火種＋全新烤網 1～2 片＋防火布 1 張（80×80cm），一組備齊，並由民宿協助生火。防火布已包含在套裝內，不需另付租金。',
           price:'1,500',deposit:'1,000',type:'租借',qty:'每晚'
         })}
         ${card({
