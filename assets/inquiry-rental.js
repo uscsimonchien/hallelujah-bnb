@@ -13,7 +13,7 @@ const nightCount=()=>{
   const n=(Date.parse(checkoutDate()+'T00:00:00Z')-Date.parse(pickup.value+'T00:00:00Z'))/86400000;
   return Number.isInteger(n)?n:0;
 };
-let busy=false;
+let busy=false, feedback='';
 const venue=$('rentalVenueOptions');
 const isVenue=()=>!!document.querySelector('input[name="inquiryBookingMode"][value="venue"]:checked');
 const venueItems=()=>[['lodging_lounge_day','交誼廳租用','rentalLounge'],['lodging_kitchen_day','廚房租用','rentalKitchen']].filter(x=>$(x[2])?.checked).map(([id,name])=>({id,name,qty:1}));
@@ -26,13 +26,14 @@ function refresh(){
   const valid=n>=1&&n<=30&&pickup.value>=today()&&priced.items.length>0;
   if(valid){
    const down=Math.round(priced.total*.3);
-   summary.textContent=(isVenue()?'場地租金 ':'設備租金 ')+fmt(priced.total)+'｜訂金 30% '+fmt(down)+'\n取件尾款 '+fmt(priced.total-down)+'｜器材押金（另收、可退） '+fmt(priced.securityDeposit);
+   summary.textContent=(isVenue()?'場地租金 ':'設備租金 ')+fmt(priced.total)+'｜訂金 30% '+fmt(down)+'\n'+(isVenue()?'現場尾款 ':'取件尾款 ')+fmt(priced.total-down)+(isVenue()?'':'｜器材押金（另收、可退） '+fmt(priced.securityDeposit));
    notice.textContent=isVenue()?'不占用房間或營位；每天 07:00–22:00 使用，請於建立訂單後 2 小時內完成訂金匯款，逾時由營主人工確認是否取消。':'不需訂房或選營位；送出後請與營主確認設備庫存、取還時間及訂金。';
   }else{
    summary.textContent=isVenue()?'請選擇租用起日與最後使用日（1–30 天，可同一天），並選擇至少一項場地。':'請選擇有效取件與歸還日期（1–30 晚），並至少選購一項設備。';
    notice.textContent=isVenue()?'場地獨立租借不占用房間或營位，使用時段須由民宿確認。':'純設備租借不占用房間或營位，租借數量依營主庫存確認。';
   }
   submit.disabled=busy||!valid;
+  if(feedback)notice.textContent=feedback;
  }catch(err){
   summary.textContent=String(err.message||'請檢查租借品項');
   submit.disabled=true;
@@ -43,15 +44,17 @@ pickup.min=today();
 const next=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);};
 returns.min=next(today());
 pickup.addEventListener('change',()=>{
+ feedback='';
  if(pickup.value){
   returns.min=isVenue()?pickup.value:next(pickup.value);
   if(returns.value&&returns.value<returns.min)returns.value='';
  }
  refresh();
 });
-returns.addEventListener('change',refresh);
+returns.addEventListener('change',()=>{feedback='';refresh();});
 const modes=[...document.querySelectorAll('input[name="inquiryBookingMode"]')];
 const switchMode=()=>{
+ feedback='';
  const v=isVenue(), rental=v||modes.some(x=>x.checked&&x.value==='rental');
  if(venue){venue.hidden=!v; $('rentalOnlyExtras').hidden=v; $('rentalPanelTitle').textContent=v?'🏡 場地獨立預訂，不需要訂房':'🧰 只租設備，不需要訂房'; $('rentalPanelLead').textContent=v?'交誼廳及廚房各 NT$1,000／天，每天 07:00–22:00 開放。選擇最後使用日（含當日），同一天即可預訂一天。':'選擇取件及歸還日期、租借用品與數量，送出後由營主確認庫存和取還方式。租金訂金為 30%，可退器材押金另計。'; $('rentalPickupLabel').textContent=v?'場地租用起日':'設備取件日期'; $('rentalReturnLabel').textContent=v?'最後使用日（含當日）':'設備歸還日期'; submit.textContent=v?'送出場地獨立預訂':'送出純設備租借申請'; returns.min=v?(pickup.value||today()):next(pickup.value||today()); if(returns.value&&returns.value<returns.min)returns.value=''; result.hidden=true;}
  $('lodgingBookingShell').hidden=rental;
@@ -67,11 +70,11 @@ if(['rental','venue'].includes(qs.get('mode'))){
  if(option)option.checked=true;
 }
 switchMode();
-venue?.addEventListener('change',refresh);
+venue?.addEventListener('change',()=>{feedback='';refresh();});
 $('rentalOnlyForm').addEventListener('submit',async event=>{
  event.preventDefault();
  if(busy||submit.disabled)return;
- busy=true;modes.forEach(x=>x.disabled=true);refresh();notice.textContent=isVenue()?'正在建立場地預訂…':'正在建立純設備租借申請…';
+ feedback='';busy=true;modes.forEach(x=>x.disabled=true);refresh();notice.textContent=isVenue()?'正在建立場地預訂…':'正在建立純設備租借申請…';
  try{
   const n=nightCount(),priced=pricedOrder(n),v=isVenue();
   if(!priced.items.length||n<1||n>30||pickup.value<today())throw Error('請選擇日期與至少一項設備');
@@ -89,11 +92,11 @@ $('rentalOnlyForm').addEventListener('submit',async event=>{
    '器材押金（另收、可退）：'+fmt(order.equipment_deposit_due),
    v?'請於建立訂單後 2 小時內完成訂金匯款，並透過官方 LINE 確認使用安排。':'請透過官方 LINE 聯絡營主，確認庫存、付款及取件方式。'];
   result.textContent=lines.join('\n');result.hidden=false;
-  notice.textContent='設備租借申請建立成功，請保存訂單編號。';
+  feedback=v?'場地預訂申請建立成功，請保存訂單編號。':'設備租借申請建立成功，請保存訂單編號。';
   $('rentalOnlyForm').reset();extras.reset();
   pickup.value='';returns.value='';
   result.scrollIntoView({behavior:'smooth',block:'center'});
- }catch(err){notice.textContent='預訂未成功：'+String(err.message||err);}
+ }catch(err){feedback='預訂未成功：'+String(err.message||err);}
  finally{busy=false;modes.forEach(x=>x.disabled=false);refresh();}
 });
 refresh();
