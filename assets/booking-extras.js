@@ -43,12 +43,12 @@ const CATALOG=[
     "name": "3×3公尺客廳帳",
     "price": 500,
     "deposit": 0,
-    "max": 1,
+    "max": 2,
     "mode": "night",
     "category": "天幕設備",
     "unit": "組",
     "image": "assets/images/living-tent-3x3.svg",
-    "desc": "尺寸3×3公尺，高約2.7公尺；租金每組每晚NT$500，押金另行確認"
+    "desc": "尺寸3×3公尺，高約2.7公尺；租金每組每晚NT$500，共2組，押金另行確認"
   },
   {
     "id": "tail_tent_standard",
