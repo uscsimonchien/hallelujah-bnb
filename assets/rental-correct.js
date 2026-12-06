@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = '20261204-bbq-fireblanket-included';
+  const VERSION = '20261206-living-tent-6a';
   const load = (src) => new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src;
