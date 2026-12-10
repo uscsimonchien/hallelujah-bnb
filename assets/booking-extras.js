@@ -204,7 +204,7 @@ const CATALOG=[
     "mode": "night",
     "category": "桌椅與燈串",
     "unit": "組",
-    "image": "",
+    "image": "assets/images/g40_extension_cable.png",
     "desc": "5／10 米動力延長線，可單獨租借，不含燈串"
   },
   {
