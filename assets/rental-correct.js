@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = '20261206-living-tent-6a';
+  const VERSION = '20261210-extension-only';
   const load = (src) => new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src;
