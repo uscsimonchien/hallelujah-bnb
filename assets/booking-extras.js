@@ -197,15 +197,15 @@ const CATALOG=[
   },
   {
     "id": "g40_extension",
-    "name": "燈串加購動力延長線組",
+    "name": "動力延長線組",
     "price": 100,
     "deposit": 300,
     "max": 1,
     "mode": "night",
     "category": "桌椅與燈串",
     "unit": "組",
-    "image": "assets/images/g40_extension_cable.png",
-    "desc": "內含 G40 燈串及 5／10 米延長線"
+    "image": "",
+    "desc": "5／10 米動力延長線，可單獨租借，不含燈串"
   },
   {
     "id": "hispeed_single",
@@ -282,7 +282,7 @@ const CATALOG=[
 ];
 const money=n=>"NT$"+Number(n||0).toLocaleString("zh-TW");
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CONFLICTS=[["bbq_grill","bbq_bundle"],["table_chair_set","kermit_chair"],["table_chair_set","roll_table"],["g40_lights","g40_extension"]];
+const CONFLICTS=[["bbq_grill","bbq_bundle"],["table_chair_set","kermit_chair"],["table_chair_set","roll_table"]];
 const styles=`
 .hb-extra-wrap{margin:18px 0 8px}.hb-extra-wrap h3{color:#234937;margin:0 0 10px;font-size:21px}.hb-extra-section{margin:18px 0}.hb-extra-section h4{font-size:16px;color:#254b3d;margin:10px 0}.hb-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hb-extra-item{display:flex;gap:10px;border:1px solid #e4e9e2;border-radius:12px;padding:10px;background:#fff;min-width:0;align-items:center}.hb-extra-item:has(select:not([value="0"])){} .hb-extra-thumb{width:78px;height:86px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#faf9f4;border-radius:9px}.hb-extra-thumb img{max-width:100%;width:100%;height:100%;object-fit:contain}.hb-extra-thumb img.hb-second{position:absolute;width:48%;height:58%;left:0;bottom:0}.hb-extra-info{min-width:0;flex:1}.hb-extra-name{font-weight:800;font-size:14px;color:#1d3e32;line-height:1.4}.hb-extra-desc{font-size:12px;color:#66776b;line-height:1.45;margin-top:3px}.hb-extra-price{color:#1c684c;font-weight:800;font-size:14px;margin:3px 0}.hb-extra-deposit{font-size:12px;color:#846433}.hb-extra-item select{display:block;width:100%;max-width:140px;min-height:34px;margin-top:6px;padding:5px 7px;border:1px solid #b9cdbd;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:#294e3c}.hb-extra-note{font-size:12px;color:#6d746d;line-height:1.75;margin:12px 0}.hb-extra-warning{font-size:13px;font-weight:700;color:#8c4d16;min-height:1.5em;margin:5px 0}.hb-extra-deposit-due{font-size:13px;color:#86602d;line-height:1.6;white-space:pre-line}
 /* 住宿／露營共用加購實景卡片 */
@@ -342,7 +342,7 @@ function mount(el,change){
  initPhotoGalleries();
  const cats=[...new Set(CATALOG.map(x=>x.category))];
  el.innerHTML='<div class="hb-extra-wrap"><h3>其他用品與活動加購（選填）</h3>'+cats.map(cat=>'<section class="hb-extra-section"><h4>'+escape(cat)+'</h4><div class="hb-extra-grid">'+CATALOG.filter(x=>x.category===cat).map(it=>{
- const thumb='<img src="'+escape(it.image)+'" alt="'+escape(it.name)+'" loading="lazy">'+(it.image2?'<img class="hb-second" src="'+escape(it.image2)+'" alt="" loading="lazy">':'');
+ const thumb=(it.image?'<img src="'+escape(it.image)+'" alt="'+escape(it.name)+'" loading="lazy">':'<span style="font-size:12px;text-align:center;color:#66776b">實品照片待補</span>')+(it.image2?'<img class="hb-second" src="'+escape(it.image2)+'" alt="" loading="lazy">':'');
  return '<div class="hb-extra-item"><div class="hb-extra-thumb">'+thumb+'</div><div class="hb-extra-info"><div class="hb-extra-name">'+escape(it.name)+'</div><div class="hb-extra-price">'+money(it.price)+(it.id==='tarp_setup_3x6'?'／組／次':it.mode==="night"?'／晚':'／次或份')+'</div><div class="hb-extra-deposit">'+(it.deposit?'器材押金 '+money(it.deposit)+'／'+it.unit:(['electric_heater','cassette_stove','living_tent_3x3'].includes(it.id)?'器材押金待確認（未列入線上預訂金額）':'免器材押金'))+'</div><div class="hb-extra-desc">'+escape(it.desc)+'</div><select data-extra-id="'+it.id+'" aria-label="'+escape(it.name)+'數量">'+Array.from({length:it.max+1},(_,i)=>'<option value="'+i+'">'+(i===0?'不加購':i+' '+it.unit)+'</option>').join('')+'</select></div></div>'
  }).join('')+'</div></section>').join('')+'<p class="hb-extra-note">設備租金以住宿晚數／露營晚數計算；炭精、泳池、投影機與代客搭設依次計費；天幕搭設需搭配3×6公尺天幕完整套組，且每組僅收一次。器材押金為可退押金，<strong>不計入訂單租金或 30% 預訂訂金</strong>，由現場另外收取，點交後依規定退還。標示「器材押金待確認」者，金額需營主另行告知，尚未包含在本頁的租金與押金試算。數量、時段、天候與實際庫存以營主確認為準。</p><p class="hb-extra-warning" role="status"></p></div>';
  const qty=()=>Object.fromEntries([...el.querySelectorAll("select[data-extra-id]")].map(x=>[x.dataset.extraId,Number(x.value)]).filter(x=>x[1]>0));
@@ -361,7 +361,7 @@ function mount(el,change){
  selects.forEach(select=>select.addEventListener("change",()=>{
   syncTarpSetup();
   const selected=qty();
-  for(const [a,b] of CONFLICTS){if(selected[a]>0&&selected[b]>0){select.value="0";warn.textContent="同一組器材不可重複租借（烤爐、桌椅套組或燈串套組），已取消後選的項目。";change?.();return}}
+  for(const [a,b] of CONFLICTS){if(selected[a]>0&&selected[b]>0){select.value="0";warn.textContent="同一組器材不可重複租借（烤爐或桌椅套組），已取消後選的項目。";change?.();return}}
   warn.textContent="";change?.();
  }));
  return {quantities:qty,calculate:n=>calculate(qty(),n),reset:()=>{selects.forEach(s=>s.value="0");syncTarpSetup();warn.textContent=""}};
