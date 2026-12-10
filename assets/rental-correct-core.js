@@ -22,7 +22,7 @@
 
   const cardHtml = ({ image, alt, kicker, title, desc, rent, deposit, qty = '1' }) => `
     <article class="activity-card rental-product-card">
-      <div class="rental-photo-window"><img src="${image}" alt="${alt}" loading="eager" decoding="async"></div>
+      <div class="rental-photo-window">${image?`<img src="${image}" alt="${alt}" loading="eager" decoding="async">`:`<div style="display:grid;place-items:center;height:100%;min-height:120px;color:#66776b">實品照片待補</div>`}</div>
       <div class="body">
         <div class="kicker">${kicker}</div><h3>${title}</h3><p class="desc">${desc}</p>
         <div class="rental-product-meta"><span class="rental-chip">數量：${qty}</span><span class="rental-chip">單日／每晚</span></div>
@@ -138,7 +138,7 @@
     if (!grid) return;
     const items = [
       { title:'G40 LED 氣氛燈串', image:`assets/images/g40_string_lights.png?v=${VERSION}`, alt:'G40 LED 氣氛燈串', kicker:'G40 LED STRING LIGHTS', desc:'總長約 7.6 米、25 顆暖黃光 LED 燈泡，附防撞收納袋。適合露營、車宿與戶外聚會營造溫暖氣氛。', rent:'100', deposit:'200', qty:'最多 10 組' },
-      { title:'燈串加購動力延長線組', image:`assets/images/g40_extension_cable.png?v=${VERSION}`, alt:'燈串加購動力延長線組', kicker:'G40 POWER EXTENSION SET', desc:'G40 7.6 米燈串 ×1＋5米／10米動力延長線 ×1，依現場使用需求提供規格。', rent:'100', deposit:'300' }
+      { title:'動力延長線組', image:'', alt:'動力延長線組', kicker:'POWER EXTENSION CABLE SET', desc:'5米／10米動力延長線，依現場使用需求提供規格。可單獨租借，不含燈串。', rent:'100', deposit:'300' }
     ];
     items.forEach((item) => {
       const existing = [...grid.querySelectorAll('.rental-product-card')].find((card) => card.querySelector('h3')?.textContent.trim() === item.title);
