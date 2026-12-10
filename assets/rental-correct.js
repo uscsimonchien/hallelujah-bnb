@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = '20261210-extension-only';
+  const VERSION = '20261210-extension-original-photo';
   const load = (src) => new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src;
