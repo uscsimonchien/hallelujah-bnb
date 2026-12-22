@@ -48,8 +48,8 @@ function render(list){
  <td><strong>${b.code}</strong><div style="font-size:12px;color:#777">${dt(b.created_at)}</div></td>
  <td><strong>${escapeHtml(b.name)}</strong><div>${escapeHtml(b.phone)}</div>${b.line_name?`<div style="font-size:12px;color:#777">LINE：${escapeHtml(b.line_name)}</div>`:''}</td>
  <td>${String(b.checkin).slice(0,10)} → ${String(b.checkout).slice(0,10)}<div style="font-size:12px;color:#777">${b.nights} 晚</div></td>
- <td>${b.rooms} 間／${b.guests} 人</td>
- <td><strong>${fmt(b.total)}</strong>${Number(b.bath_90min_qty||0)>0?`<div style="font-size:12px;color:#35694c">♨️ 湯屋 90 分鐘 × ${Number(b.bath_90min_qty)} 次（${fmt(b.bath_total)}）</div>`:''}${Array.isArray(b.extras)?b.extras.map(item=>`<div style="font-size:12px;color:#35694c">${escapeHtml(item.name)} × ${Number(item.qty)} ${escapeHtml(item.unit)}（${fmt(item.rent_total)}）</div>`).join(''):''}${Number(b.equipment_deposit_due||0)>0?`<div style="font-size:12px;color:#86602d">器材押金另收（可退）${fmt(b.equipment_deposit_due)}</div>`:''}<div style="font-size:12px;color:#777">訂金 ${fmt(b.deposit)}／尾款 ${fmt(b.balance)}</div></td>
+ <td>${b.rooms} 間／${b.guests} 人${b.vehicle_count!=null?`／${Number(b.vehicle_count)} 台車`:''}</td>
+ <td><strong>${fmt(b.total)}</strong>${Number(b.extra_vehicles||0)>0?`<div style="font-size:12px;color:#35694c">加車 × ${Number(b.extra_vehicles)} 台（${fmt(b.extra_vehicle_fee)}）</div>`:''}${Number(b.bath_90min_qty||0)>0?`<div style="font-size:12px;color:#35694c">♨️ 湯屋 90 分鐘 × ${Number(b.bath_90min_qty)} 次（${fmt(b.bath_total)}）</div>`:''}${Array.isArray(b.extras)?b.extras.map(item=>`<div style="font-size:12px;color:#35694c">${escapeHtml(item.name)} × ${Number(item.qty)} ${escapeHtml(item.unit)}（${fmt(item.rent_total)}）</div>`).join(''):''}${Number(b.equipment_deposit_due||0)>0?`<div style="font-size:12px;color:#86602d">器材押金另收（可退）${fmt(b.equipment_deposit_due)}</div>`:''}<div style="font-size:12px;color:#777">訂金 ${fmt(b.deposit)}／尾款 ${fmt(b.balance)}</div></td>
  <td style="max-width:220px">${escapeHtml(b.note||'')}</td>
  <td><div class="admin-actions">
    <button class="ok" data-id="${b.id}" data-status="confirmed">確認</button>
@@ -95,11 +95,11 @@ if(testBtn)testBtn.addEventListener('click',async()=>{
 
 const manualForm=$('#manualBookingForm');
 if(manualForm){
- const ci=$('#manualCheckin'),co=$('#manualCheckout'),rooms=$('#manualRooms'),guests=$('#manualGuests'),source=$('#manualSource'),btn=$('#manualSubmit');
+ const ci=$('#manualCheckin'),co=$('#manualCheckout'),rooms=$('#manualRooms'),guests=$('#manualGuests'),vehicles=$('#manualVehicles'),source=$('#manualSource'),btn=$('#manualSubmit');
  const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
  ci.min=today;co.min=today;
  ci.addEventListener('change',()=>{if(ci.value){const d=new Date(ci.value+'T12:00:00');d.setDate(d.getDate()+1);co.min=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(co.value&&co.value<=ci.value)co.value=''}});
- rooms.addEventListener('change',()=>{const max=Number(rooms.value)*4;if(Number(guests.value)>max)guests.value=String(max)});
+ let vehiclesEdited=false;vehicles.addEventListener('change',()=>{vehiclesEdited=true});rooms.addEventListener('change',()=>{const max=Number(rooms.value)*4;if(Number(guests.value)>max)guests.value=String(max);if(!vehiclesEdited)vehicles.value=rooms.value});
  source.addEventListener('change',()=>{const block=source.value==='封房';$('#manualName').placeholder=block?'可留白，系統會填「人工封房」':'客人姓名';$('#manualPhone').placeholder=block?'可留白':'客人電話'});
  manualForm.addEventListener('submit',async e=>{
   e.preventDefault();if(!key()){setMsg('請先登入後台。');return}
@@ -113,9 +113,9 @@ if(manualForm){
   btn.disabled=true;btn.textContent='新增中…';setMsg('正在同步中央房況…');
   let createdId=0;
   try{
-   const j=await api('admin_create',{method:'POST',body:JSON.stringify({name,phone,lineName:src==='LINE'?name:'',checkin,checkout,rooms:r,guests:g,note})});
+   const j=await api('admin_create',{method:'POST',body:JSON.stringify({name,phone,lineName:src==='LINE'?name:'',checkin,checkout,rooms:r,guests:g,vehicles:block?0:Number(fd.get('vehicles')),note})});
    createdId=Number(j.booking?.id||0);if(!createdId)throw new Error('missing_booking_id');
-   manualForm.reset();guests.value='1';rooms.value='1';source.value='LINE';await load();
+   manualForm.reset();guests.value='1';rooms.value='1';vehicles.value='1';vehiclesEdited=false;source.value='LINE';await load();
    setMsg(`已新增${block?'封房':'人工訂房'}，房況已立即同步。`);
   }catch(err){
    setMsg(err.status===409?'新增失敗：這段日期的剩餘房數不足。':'新增失敗，請稍後再試。');

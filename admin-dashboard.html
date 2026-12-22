@@ -521,7 +521,8 @@ function addonDetails(kind,b){
   const bathQty=Number(b.bath_90min_qty||0);
   if(bathQty>0)lines.push({label:'湯屋 90 分鐘 × '+bathQty+' 次',unitPrice:1000,priceUnit:'／次',subtotal:Number(b.bath_total||bathQty*1000)});
   if(Array.isArray(b.extras))for(const item of b.extras)extraLine(item);
-  total=Number(b.bath_total||0)+Number(b.extras_total||0);
+  if(Number(b.extra_vehicles||0)>0){const qty=Number(b.extra_vehicles),subtotal=Number(b.extra_vehicle_fee||0),byNight=b.vehicle_fee_mode==='night';lines.push({label:'加車 × '+qty+' 台',unitPrice:Math.round(subtotal/(qty*(byNight?nights:1))),priceUnit:byNight?'／台／晚':'／台／筆',subtotal});}
+  total=Number(b.bath_total||0)+Number(b.extras_total||0)+Number(b.extra_vehicle_fee||0);
  }else{
   const addons=b.addons&&typeof b.addons==='object'?b.addons:{};
   const tentQty=Number(addons.inflatable_tent||0),bathQty=Number(addons.bath_90min||0);
@@ -537,7 +538,7 @@ function addonDetails(kind,b){
   }
   if(bathQty>0)lines.push({label:'湯屋 90 分鐘 × '+bathQty+' 次',unitPrice:1000,priceUnit:'／次',subtotal:bathQty*1000});
   if(Number(addons.extra_guests||0)>0)lines.push({label:'加人 × '+addons.extra_guests+' 人',unitPrice:200,priceUnit:'／人／晚',subtotal:Number(addons.extra_guest_fee||0)});
-  if(Number(addons.extra_vehicles||0)>0)lines.push({label:'加車 × '+addons.extra_vehicles+' 台',unitPrice:300,priceUnit:'／台／晚',subtotal:Number(addons.extra_vehicle_fee||0)});
+  if(Number(addons.extra_vehicles||0)>0){const qty=Number(addons.extra_vehicles),subtotal=Number(addons.extra_vehicle_fee||0),byNight=addons.vehicle_fee_mode!=='booking';lines.push({label:'加車 × '+qty+' 台',unitPrice:Math.round(subtotal/(qty*(byNight?nights:1))),priceUnit:byNight?'／台／晚':'／台／筆',subtotal});}
   if(Array.isArray(b.extras))for(const item of b.extras)extraLine(item);
   total=Number(b.addons_total||0);
  }
@@ -597,7 +598,7 @@ function orderCard(kind,b,wholeHouse){
  const phone=String((kind==='lodging'?b.phone:b.guest_phone)||'');
  const t=make('div','order-small');if(phone){const a=make('a','',phone);a.href='tel:'+phone.replace(/[^+\d]/g,'');t.append(a)}else t.textContent='無電話資料';
  person.append(t);
- const unit=kind==='lodging'?(Number(b.rooms||0)+' 間／'+Number(b.guests||0)+' 人'):((Array.isArray(b.sites)?b.sites.join('、'):'—')+'／'+Number(b.guests||0)+' 人'+(Number(b.addons?.vehicle_count)>0?'／'+b.addons.vehicle_count+' 台車':''));
+ const unit=kind==='lodging'?(Number(b.rooms||0)+' 間／'+Number(b.guests||0)+' 人'+(b.vehicle_count!=null?'／'+Number(b.vehicle_count)+' 台車':'')):((Array.isArray(b.sites)?b.sites.join('、'):'—')+'／'+Number(b.guests||0)+' 人'+(Number(b.addons?.vehicle_count)>0?'／'+b.addons.vehicle_count+' 台車':''));
  person.append(make('div','order-small unit',unit));
  amount.append(make('div','money',money(b.total)));
  if(kind==='lodging')amount.append(make('div','order-small','訂金 '+money(b.deposit)+'｜尾款 '+money(b.balance)));
